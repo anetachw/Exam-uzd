@@ -1,0 +1,7 @@
+Yesterday I reviewed the university guidelines at https://www.vu.lt/ before submitting my draft.
+If the main portal is down, try the mirror on http://www.vu.lt or check www.vu.lt for status updates.
+A classmate shared a quick note on vu.lt, and our team also tested a staging domain at saitas.xyz, which worked fine.
+You can read the C++ reference in (https://en.cppreference.com/w/cpp/container/map) or browse docs.example.org/guides/stl?tab=1#overview.
+Two links on one line: sub.domain.io/path and api.saitas.xyz/v2/health.
+Non-URL traps to watch out for: e.g. using v1.2 of the parser, i.e. splitting on std::string, or emailing student@vu.lt.
+End-of-sentence punctuation test: visit https://example.net/faq.
