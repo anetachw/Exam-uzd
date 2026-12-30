@@ -4,6 +4,7 @@
 #include <string>
 #include <map>
 #include <set>
+#include <iomanip>
 
 std::string clean_word(const std::string& raw_text) {
     std::string clean;
@@ -67,13 +68,25 @@ int main() {
         return 1;
     }
 
-    out << std::setw(10) << "Word" << " | " << std::setw(5) << "Count" << "\n";
-    out << std::string(22, '-') << '\n';
+    int count_length = 5;
+    int word_length = std::string("Word").size();
+    for (const auto& entry : word_counts) {
+        if (entry.second > 1) {
+            int len = static_cast<int>(entry.first.size());
+            if (len > word_length) {
+                word_length = len;
+            }
+        }
+    }
+ 
+
+    out << std::left << std::setw(word_length) << "Word" << " | " <<std::right << std::setw(count_length) << "Count" << "\n";
+    out << std::string((word_length + count_length + 3), '-') << '\n';
     for (const auto& entry : word_counts) {
     const std::string& word = entry.first;
     int count = entry.second;
     if (count > 1) {
-        out << std::setw(10) << word << " | " << std::setw(3) << count << "\n";
+        out << std::left << std::setw(word_length) << word << " | " << std::right <<std::setw(count_length) << count << "\n";
     }
 }
 
