@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 #include <iomanip>
+#include <cctype>
 
 std::string clean_word(const std::string& raw_text) {
     std::string clean;
@@ -78,17 +79,39 @@ int main() {
             }
         }
     }
+    
  
-
     out << std::left << std::setw(word_length) << "Word" << " | " <<std::right << std::setw(count_length) << "Count" << "\n";
     out << std::string((word_length + count_length + 3), '-') << '\n';
     for (const auto& entry : word_counts) {
-    const std::string& word = entry.first;
-    int count = entry.second;
-    if (count > 1) {
-        out << std::left << std::setw(word_length) << word << " | " << std::right <<std::setw(count_length) << count << "\n";
+        const std::string& word = entry.first;
+        int count = entry.second;
+        if (count > 1) {
+            out << std::left << std::setw(word_length) << word << " | " << std::right <<std::setw(count_length) << count << "\n";
+        }
     }
-}
+
+    out << "\nCross-reference lentele\n";
+    out << std::left << std::setw(word_length) << "Word" << " | Lines\n";
+    out << std::string(static_cast<std::size_t>(word_length + 10), '-') << '\n';
+
+    for (const auto& entry : word_counts) {
+        const std::string& word = entry.first;
+        int count = entry.second;
+        if (count > 1) {
+            out << std::left << std::setw(word_length) << word << " | ";
+            const auto& lines = word_lines[word];
+            bool first = true;
+            for (int ln : lines) {
+                if (!first) {
+                    out << ", ";
+                }
+                out << ln;
+                first = false;
+            }
+            out << "\n";
+        }
+    }
 
     std::cout << "Baigta! Rezultatai isvesti i " << output_file << "\n";
     return 0;
