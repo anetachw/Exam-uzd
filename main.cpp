@@ -7,22 +7,13 @@
 #include <iomanip>
 #include <cctype>
 
-std::string clean_word(const std::string& raw_text) {
-    std::string clean;
-    for (unsigned char c : raw_text) {
-        if (std::isalnum(c) || c == '\'' || c == '-') {
-            clean += static_cast<char>(std::tolower(c));
-        }
-    }
 
-    while (!clean.empty() && (clean.front() == '-' || clean.front() == '\'')) {
-        clean.erase(clean.begin());
-    }
-    while (!clean.empty() && (clean.back() == '-' || clean.back() == '\'')) {
-        clean.pop_back();
-    }
-    return clean;
-}
+int ar_skaicius(std::string tekstas, int min, int max);
+
+std::string clean_word(const std::string& raw_text);
+
+void rodyti_meniu();
+
 
 int main() {
     std::string input_file;
@@ -80,39 +71,98 @@ int main() {
         }
     }
     
- 
-    out << std::left << std::setw(word_length) << "Word" << " | " <<std::right << std::setw(count_length) << "Count" << "\n";
-    out << std::string((word_length + count_length + 3), '-') << '\n';
-    for (const auto& entry : word_counts) {
-        const std::string& word = entry.first;
-        int count = entry.second;
-        if (count > 1) {
-            out << std::left << std::setw(word_length) << word << " | " << std::right <<std::setw(count_length) << count << "\n";
-        }
-    }
+    rodyti_meniu();
+    int pasirinkimas = ar_skaicius("\nPasirinkite veiksma (0-3): ", 0, 3);
 
-    out << "\nCross-reference lentele\n";
-    out << std::left << std::setw(word_length) << "Word" << " | Lines\n";
-    out << std::string(static_cast<std::size_t>(word_length + 10), '-') << '\n';
-
-    for (const auto& entry : word_counts) {
-        const std::string& word = entry.first;
-        int count = entry.second;
-        if (count > 1) {
-            out << std::left << std::setw(word_length) << word << " | ";
-            const auto& lines = word_lines[word];
-            bool first = true;
-            for (int ln : lines) {
-                if (!first) {
-                    out << ", ";
+    switch(pasirinkimas){
+        case 0: 
+            std::cout << "Darbas baigtas\n";
+            break;
+        case 1: {
+            out << std::left << std::setw(word_length) << "Word" << " | " <<std::right << std::setw(count_length) << "Count" << "\n";
+            out << std::string((word_length + count_length + 3), '-') << '\n';
+            for (const auto& entry : word_counts) {
+                const std::string& word = entry.first;
+                int count = entry.second;
+                if (count > 1) {
+                    out << std::left << std::setw(word_length) << word << " | " << std::right <<std::setw(count_length) << count << "\n";
                 }
-                out << ln;
-                first = false;
             }
-            out << "\n";
+            break;      
         }
+        case 2: {
+            out << "\nCross-reference lentele\n";
+            out << std::left << std::setw(word_length) << "Word" << " | Lines\n";
+            out << std::string(static_cast<std::size_t>(word_length + 10), '-') << '\n';
+
+            for (const auto& entry : word_counts) {
+                const std::string& word = entry.first;
+                int count = entry.second;
+                if (count > 1) {
+                    out << std::left << std::setw(word_length) << word << " | ";
+                    const auto& lines = word_lines[word];
+                    bool first = true;
+                    for (int ln : lines) {
+                        if (!first) {
+                            out << ", ";
+                        }
+                        out << ln;
+                        first = false;
+                    }
+                    out << "\n";
+                }
+            }
+            break;
+        }
+        case 3: {}
+
+
     }
 
     std::cout << "Baigta! Rezultatai isvesti i " << output_file << "\n";
     return 0;
+}
+
+
+int ar_skaicius(std::string tekstas, int min, int max){
+    int skaicius;
+    while(true){
+        std::cout << tekstas;
+        if(std::cin >> skaicius && skaicius >= min && skaicius <= max){
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            return skaicius;
+        }
+
+        std::cout << "Klaida! Įveskite tinkama skaičių nuo " << min << " iki " << max << ".\n";
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    }
+}
+
+std::string clean_word(const std::string& raw_text) {
+    std::string clean;
+    for (unsigned char c : raw_text) {
+        if (std::isalnum(c) || c == '\'' || c == '-') {
+            clean += static_cast<char>(std::tolower(c));
+        }
+    }
+
+    while (!clean.empty() && (clean.front() == '-' || clean.front() == '\'')) {
+        clean.erase(clean.begin());
+    }
+    while (!clean.empty() && (clean.back() == '-' || clean.back() == '\'')) {
+        clean.pop_back();
+    }
+    return clean;
+}
+
+void rodyti_meniu(){
+    std::cout << "\n--------------------------------------------------\n";
+    std::cout << "|          ASSOCIATYVIŲ KONTEINERIŲ TESTAS         |\n";
+    std::cout << "---------------------------------------------------\n";
+    std::cout << "| 1. Suskaičiuoti pasikartojančius žodžius (> 1) |\n";
+    std::cout << "| 2. Generuoti cross-reference lentelę           |\n";
+    std::cout << "| 3. URL                                         |\n";
+    std::cout << "| 0. Baigti darbą                                |\n";
+    std::cout << "--------------------------------------------------\n";
 }
