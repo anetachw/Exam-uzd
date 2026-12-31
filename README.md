@@ -1,8 +1,8 @@
 ## Tekstų analizės programa 
 
 Programa, skirta teksto failo analizei naudojant asociatyvius konteinerius (`std::map`, `std::set`) ir `std::string` apdorojimą.
-text1.txt - universalus teksto failas.
-textč.txt - failas su URL adresais.
+* text1.txt - universalus teksto failas.
+* text2.txt - failas su URL adresais.
 
 ### Funkcionalumas
 
