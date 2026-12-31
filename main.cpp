@@ -31,7 +31,7 @@ int main() {
     std::string input_file;
     std::cout << "\nĮveskite failo pavadinimą: ";
     if (!std::getline(std::cin, input_file) || input_file.empty()) {
-            std::cerr << "Failo pavadinimas neivestas.\n";
+            std::cerr << "Failo pavadinimas neįvestas.\n";
             return 1; 
     }
 
@@ -44,7 +44,7 @@ int main() {
     }
     
     rodyti_meniu();
-    int pasirinkimas = ar_skaicius("\nPasirinkite veiksma (0-3): ", 0, 3);
+    int pasirinkimas = ar_skaicius("\nPasirinkite veiksmą (0-3): ", 0, 3);
     if (pasirinkimas == 0){
         std::cout << "Darbas baigtas.\n";
         return 0;
@@ -60,7 +60,7 @@ int main() {
 
     std::ofstream out(output_file);
     if (!out) {
-        std::cerr << "Nepavyko sukurti isvesties failo: " << output_file << "\n";
+        std::cerr << "Nepavyko sukurti išvesties failo: " << output_file << "\n";
         return 1;
     }
     
@@ -80,7 +80,7 @@ int main() {
 
     }
 
-    std::cout << "Baigta! Rezultatai isvesti i " << output_file << "\n";
+    std::cout << "Baigta! Rezultatai išvesti į " << output_file << "\n";
     return 0;
 }
 
