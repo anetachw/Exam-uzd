@@ -5,14 +5,23 @@
 #include <map>
 #include <set>
 #include <iomanip>
+#include <stdexcept>
+#include <algorithm> 
+#include <limits>
 #include <cctype>
 
+struct Zodis {
+    std::map<std::string, int> counts;
+    std::map<std::string, std::set<int>> lines;
+};
 
 int ar_skaicius(std::string tekstas, int min, int max);
-
 std::string clean_word(const std::string& raw_text);
-
 void rodyti_meniu();
+int max_ilgis();
+void count_table(std::ostream& out, const Zodis& zodis);
+void cross_ref(std::ostream& out, const Zodis& zodis);
+Zodis analyze_file(const std::string& input_file);
 
 
 int main() {
@@ -22,11 +31,22 @@ int main() {
             std::cerr << "Failo pavadinimas neivestas.\n";
             return 1; 
     }
-    std::ifstream in(input_file);
-    if (!in) {
-        std::cerr << "Nepavyko atidaryti failo: " << input_file << "\n";
+
+    Zodis zodis; 
+    try{
+        zodis = analyze_file(input_file);
+    } catch (const std::exception& exc){
+        std::cerr << exc.what() << '\n';
         return 1;
     }
+    
+    rodyti_meniu();
+    int pasirinkimas = ar_skaicius("\nPasirinkite veiksma (0-3): ", 0, 3);
+    if (pasirinkimas == 0){
+        std::cout << "Darbas baigtas.\n";
+        return 0;
+    }
+    
 
     std::string output_file = "rezultatai.txt";
     std::cout << "Iveskite isvesties failo pavadinima (Enter = rezultatai.txt): ";
@@ -35,87 +55,24 @@ int main() {
         output_file = user_out;
     }
 
-    std::map<std::string, int> word_counts;
-    std::map<std::string, std::set<int>> word_lines;
-
-    std::string line;
-    int line_num = 0;
-
-    while (std::getline(in, line)) {
-        ++line_num;
-        std::istringstream iss(line);
-        std::string raw_word;
-        while (iss >> raw_word) {
-            std::string word = clean_word(raw_word);
-            if (!word.empty()) {
-                ++word_counts[word];
-                word_lines[word].insert(line_num);
-            }
-        }
-    }
-
     std::ofstream out(output_file);
     if (!out) {
         std::cerr << "Nepavyko sukurti isvesties failo: " << output_file << "\n";
         return 1;
     }
-
-    int count_length = 5;
-    int word_length = std::string("Word").size();
-    for (const auto& entry : word_counts) {
-        if (entry.second > 1) {
-            int len = static_cast<int>(entry.first.size());
-            if (len > word_length) {
-                word_length = len;
-            }
-        }
-    }
     
-    rodyti_meniu();
-    int pasirinkimas = ar_skaicius("\nPasirinkite veiksma (0-3): ", 0, 3);
 
     switch(pasirinkimas){
-        case 0: 
-            std::cout << "Darbas baigtas\n";
-            break;
-        case 1: {
-            out << std::left << std::setw(word_length) << "Word" << " | " <<std::right << std::setw(count_length) << "Count" << "\n";
-            out << std::string((word_length + count_length + 3), '-') << '\n';
-            for (const auto& entry : word_counts) {
-                const std::string& word = entry.first;
-                int count = entry.second;
-                if (count > 1) {
-                    out << std::left << std::setw(word_length) << word << " | " << std::right <<std::setw(count_length) << count << "\n";
-                }
-            }
+        case 1:
+            count_table(out, zodis);
             break;      
-        }
-        case 2: {
-            out << "\nCross-reference lentele\n";
-            out << std::left << std::setw(word_length) << "Word" << " | Lines\n";
-            out << std::string(static_cast<std::size_t>(word_length + 10), '-') << '\n';
-
-            for (const auto& entry : word_counts) {
-                const std::string& word = entry.first;
-                int count = entry.second;
-                if (count > 1) {
-                    out << std::left << std::setw(word_length) << word << " | ";
-                    const auto& lines = word_lines[word];
-                    bool first = true;
-                    for (int ln : lines) {
-                        if (!first) {
-                            out << ", ";
-                        }
-                        out << ln;
-                        first = false;
-                    }
-                    out << "\n";
-                }
-            }
+        case 2: 
+            cross_ref(out, zodis);
             break;
-        }
-        case 3: {}
-
+        case 3: 
+            return 0;
+        default:
+            return 0;
 
     }
 
@@ -158,11 +115,87 @@ std::string clean_word(const std::string& raw_text) {
 
 void rodyti_meniu(){
     std::cout << "\n--------------------------------------------------\n";
-    std::cout << "|          ASSOCIATYVIŲ KONTEINERIŲ TESTAS         |\n";
-    std::cout << "---------------------------------------------------\n";
+    std::cout << "|         ASSOCIATYVIŲ KONTEINERIŲ TESTAS        |\n";
+    std::cout << "--------------------------------------------------\n";
     std::cout << "| 1. Suskaičiuoti pasikartojančius žodžius (> 1) |\n";
     std::cout << "| 2. Generuoti cross-reference lentelę           |\n";
     std::cout << "| 3. URL                                         |\n";
     std::cout << "| 0. Baigti darbą                                |\n";
     std::cout << "--------------------------------------------------\n";
+}
+
+
+int max_ilgis(const std::map<std::string, int>& counts, int min_ilgis) {
+    int ilgis = min_ilgis;
+    for (const auto& [word, count] : counts) {
+        if (count > 1) {
+            ilgis = std::max(ilgis, static_cast<int>(word.size()));
+        }
+    }
+    return ilgis;
+}
+
+
+void count_table(std::ostream& out, const Zodis& zodis){
+    const int count_length = 5;
+    const int word_length = max_ilgis(zodis.counts, 4);
+    out << std::left << std::setw(word_length) << "Word" << " | " <<std::right << std::setw(count_length) << "Count" << "\n";
+    out << std::string((word_length + count_length + 3), '-') << '\n';
+    for (const auto& entry : zodis.counts) {
+        const std::string& word = entry.first;
+        int count = entry.second;
+        if (count > 1) {
+            out << std::left << std::setw(word_length) << word << " | " << std::right <<std::setw(count_length) << count << "\n";
+        }
+    }
+}
+
+
+void cross_ref(std::ostream& out, const Zodis& zodis){
+    const int word_length = max_ilgis(zodis.counts, 4);
+    out << "\nCross-reference lentele\n\n";
+    out << std::left << std::setw(word_length) << "Word" << " | Lines\n";
+    out << std::string(static_cast<std::size_t>(word_length + 10), '-') << '\n';
+
+    for (const auto& [word, count] : zodis.counts) {
+        if (count <= 1){
+            continue;
+        }
+        out << std::left << std::setw(word_length) << word << " | ";
+        const auto& lines = zodis.lines.at(word);
+        bool first = true;
+        for (int ln : lines) {
+            if (!first) {
+                out << ", ";
+            }
+            out << ln;
+            first = false;
+        }
+        out << "\n";
+    }
+}
+
+Zodis analyze_file(const std::string& input_file){
+    std::ifstream in(input_file);
+    if (!in) {
+        throw std::runtime_error("Nepavyko atidaryti failo: " + input_file);
+    }
+
+    Zodis rezultatas;
+    std::string line;
+    int line_num = 0;
+
+    while (std::getline(in, line)) {
+        ++line_num;
+        std::istringstream iss(line);
+        std::string raw_word;
+        while (iss >> raw_word) {
+            std::string word = clean_word(raw_word);
+            if (!word.empty()) {
+                ++rezultatas.counts[word];
+                rezultatas.lines[word].insert(line_num);
+            }
+        }
+    }
+    return rezultatas;
 }
