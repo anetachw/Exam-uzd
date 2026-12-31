@@ -18,10 +18,13 @@ struct Zodis {
 int ar_skaicius(std::string tekstas, int min, int max);
 std::string clean_word(const std::string& raw_text);
 void rodyti_meniu();
-int max_ilgis();
+int max_ilgis(const std::map<std::string, int>& counts, int min_ilgis = 4);
 void count_table(std::ostream& out, const Zodis& zodis);
 void cross_ref(std::ostream& out, const Zodis& zodis);
 Zodis analyze_file(const std::string& input_file);
+std::string nuvalyti_url(std::string s);
+bool ar_url(const std::string& s);
+void rasti_url(const std::string& failas, std::ostream& out);
 
 
 int main() {
@@ -70,7 +73,8 @@ int main() {
             cross_ref(out, zodis);
             break;
         case 3: 
-            return 0;
+            rasti_url(input_file, out);
+            break;
         default:
             return 0;
 
@@ -119,7 +123,7 @@ void rodyti_meniu(){
     std::cout << "--------------------------------------------------\n";
     std::cout << "| 1. Suskaičiuoti pasikartojančius žodžius (> 1) |\n";
     std::cout << "| 2. Generuoti cross-reference lentelę           |\n";
-    std::cout << "| 3. URL                                         |\n";
+    std::cout << "| 3. Rasti URL adresus                           |\n";
     std::cout << "| 0. Baigti darbą                                |\n";
     std::cout << "--------------------------------------------------\n";
 }
@@ -127,7 +131,9 @@ void rodyti_meniu(){
 
 int max_ilgis(const std::map<std::string, int>& counts, int min_ilgis) {
     int ilgis = min_ilgis;
-    for (const auto& [word, count] : counts) {
+    for (const auto& entry : counts) {
+        const std::string& word = entry.first;
+        int count = entry.second;
         if (count > 1) {
             ilgis = std::max(ilgis, static_cast<int>(word.size()));
         }
@@ -157,8 +163,10 @@ void cross_ref(std::ostream& out, const Zodis& zodis){
     out << std::left << std::setw(word_length) << "Word" << " | Lines\n";
     out << std::string(static_cast<std::size_t>(word_length + 10), '-') << '\n';
 
-    for (const auto& [word, count] : zodis.counts) {
-        if (count <= 1){
+    for (const auto& entry : zodis.counts) {
+        const std::string& word = entry.first;
+        int count = entry.second;
+        if (count <= 1) {
             continue;
         }
         out << std::left << std::setw(word_length) << word << " | ";
@@ -198,4 +206,75 @@ Zodis analyze_file(const std::string& input_file){
         }
     }
     return rezultatas;
+}
+
+
+std::string nuvalyti_url(std::string s) {
+    while (!s.empty() && std::string(".,;:!?\"'()[]").find(s.front()) != std::string::npos) {
+        s.erase(s.begin());
+    }
+    while (!s.empty() && std::string(",;:!?\"'()[]").find(s.back()) != std::string::npos) {
+        s.pop_back();
+    }
+
+    if (!s.empty() && s.back() == '.' && s.find("http") != 0) {
+        s.pop_back();
+    }
+    return s;
+}
+
+bool ar_url(const std::string& s) {
+    if (s.find('@') != std::string::npos || s.find("::") != std::string::npos) {
+        return false; 
+    }
+    if (s.find("http://") == 0 || s.find("https://") == 0) {
+        return true;
+    }
+    if (s.find("www.") == 0) {
+        return true;
+    }
+
+    auto dot = s.find('.');
+    if (dot != std::string::npos && dot > 0 && dot + 1 < s.size()) {
+        if (s == "e.g." || s == "i.e." || s == "e.g" || s == "i.e") {
+            return false;
+        }
+        for (unsigned char c : s) {
+            if (std::isalpha(c)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void rasti_url(const std::string& failas, std::ostream& out) {
+    std::ifstream in(failas);
+    if (!in) {
+        throw std::runtime_error("Nepavyko atidaryti failo: " + failas);
+    }
+
+    std::string eilute;
+    int eil_nr = 0;
+    int rasta = 0;
+
+    out << "Rasti URL:\n";
+
+    while (std::getline(in, eilute)) {
+        ++eil_nr;
+        std::istringstream iss(eilute);
+        std::string zodis;
+        while (iss >> zodis) {
+            std::string url = nuvalyti_url(zodis);
+            if (ar_url(url)) {
+                ++rasta;
+                out << eil_nr << ": " << url << "\n";
+            }
+        }
+    }
+
+    if (rasta == 0) {
+        std::cout << "URL nerasta.\n";
+        out << "URL nerasta.\n";
+    }
 }

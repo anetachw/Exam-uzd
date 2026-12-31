@@ -1,7 +1,8 @@
-Yesterday I reviewed the university guidelines at https://www.vu.lt/ before submitting my draft.
-If the main portal is down, try the mirror on http://www.vu.lt or check www.vu.lt for status updates.
-A classmate shared a quick note on vu.lt, and our team also tested a staging domain at saitas.xyz, which worked fine.
-You can read the C++ reference in (https://en.cppreference.com/w/cpp/container/map) or browse docs.example.org/guides/stl?tab=1#overview.
-Two links on one line: sub.domain.io/path and api.saitas.xyz/v2/health.
-Non-URL traps to watch out for: e.g. using v1.2 of the parser, i.e. splitting on std::string, or emailing student@vu.lt.
-End-of-sentence punctuation test: visit https://example.net/faq.
+Vakar peržiūrėjau universiteto gaires adresu https://www.vu.lt/ prieš pateikdamas juodraštį.
+Jei pagrindinis portalas neveikia, išbandykite atsarginę kopiją http://www.vu.lt arba patikrinkite www.vu.lt dėl būsenos atnaujinimų.
+Kursiokas pasidalijo trumpa pastaba vu.lt, o mūsų komanda taip pat išbandė testinį domeną saitas.xyz, kuris veikė gerai.
+C++ dokumentaciją galite paskaityti (https://lt.wikipedia.org/wiki/C%2B%2B) arba pavartyti https://en.cppreference.com/w/cpp/container/map bei docs.example.org/guides/stl?tab=1#overview.
+Naujienas dažnai tikrinu per https://www.delfi.lt/, o kartais užsuku į lrt.lt arba www.vz.lt.
+Dvi nuorodos vienoje eilutėje: sub.domain.io/path ir api.saitas.xyz/v2/health.
+Spąstai (ne URL), į kuriuos verta atkreipti dėmesį: pvz. naudojant v1.2 versijos parserį, t. y. skaidant pagal std::string arba siunčiant laišką studentas@vu.lt.
+Skyrybos ženklo sakinio gale testas: apsilankykite https://example.net/faq.
