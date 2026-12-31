@@ -213,7 +213,7 @@ std::string nuvalyti_url(std::string s) {
     while (!s.empty() && std::string(".,;:!?\"'()[]").find(s.front()) != std::string::npos) {
         s.erase(s.begin());
     }
-    while (!s.empty() && std::string(",;:!?\"'()[]").find(s.back()) != std::string::npos) {
+    while (!s.empty() && std::string(".,;:!?\"'()[]").find(s.back()) != std::string::npos) {
         s.pop_back();
     }
 
@@ -224,28 +224,44 @@ std::string nuvalyti_url(std::string s) {
 }
 
 bool ar_url(const std::string& s) {
-    if (s.find('@') != std::string::npos || s.find("::") != std::string::npos) {
-        return false; 
+    if (s.empty() || s.find('@') != std::string::npos || s.find("::") != std::string::npos) {
+        return false;
     }
-    if (s.find("http://") == 0 || s.find("https://") == 0) {
+    if (s.rfind("http://", 0) == 0 || s.rfind("https://", 0) == 0) {
         return true;
     }
-    if (s.find("www.") == 0) {
+    if (s.rfind("www.", 0) == 0) {
         return true;
     }
 
-    auto dot = s.find('.');
-    if (dot != std::string::npos && dot > 0 && dot + 1 < s.size()) {
-        if (s == "e.g." || s == "i.e." || s == "e.g" || s == "i.e") {
+    if ((s[0] == 'v' || s[0] == 'V') && s.size() > 1 && std::isdigit(static_cast<unsigned char>(s[1]))) {
+        return false;
+    }
+
+    std::string host = s;
+    auto slash = host.find('/');
+    if (slash != std::string::npos) {
+        host = host.substr(0, slash);
+    }
+
+    auto dot = host.rfind('.');
+    if (dot == std::string::npos || dot == 0 || dot + 1 >= host.size()) {
+        return false;
+    }
+    if (s == "e.g." || s == "i.e." || host == "e.g" || host == "i.e") {
+        return false;
+    }
+
+    std::string tld = host.substr(dot + 1);
+    if (tld.size() < 2) {
+        return false;
+    }
+    for (unsigned char c : tld) {
+        if (!std::isalpha(c)) {
             return false;
         }
-        for (unsigned char c : s) {
-            if (std::isalpha(c)) {
-                return true;
-            }
-        }
     }
-    return false;
+    return true;
 }
 
 void rasti_url(const std::string& failas, std::ostream& out) {
